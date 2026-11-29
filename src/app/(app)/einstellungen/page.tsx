@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import { getContext } from "@/lib/context";
 import { saveCategory, saveOpeningHours, savePractice, saveRoom, saveType, sendTestMail } from "@/app/actions/admin";
@@ -18,6 +19,7 @@ const DAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samsta
 export default async function Settings({ searchParams }: PageProps<"/einstellungen">) {
   const sp = await searchParams;
   const { supabase, practice: p, me, email } = await getContext();
+  if (me.role === "empfang") redirect("/empfang");
   const cfg = smtpConfig();
   const smtp = cfg ? { host: cfg.host, port: cfg.port, from: cfg.from } : null;
   const [{ data: hours }, { data: rooms }, { data: types }, { data: cats }] = await Promise.all([

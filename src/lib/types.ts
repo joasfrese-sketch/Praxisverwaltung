@@ -1,7 +1,7 @@
 export type PracticeType =
   | "allgemeinmedizin" | "hausarzt" | "orthopaedie" | "zahnarzt" | "augenarzt" | "hno"
   | "physiotherapie" | "psychotherapie" | "mvz" | "sonstige";
-export type StaffRole = "arzt" | "therapeut" | "mfa" | "verwaltung";
+export type StaffRole = "arzt" | "therapeut" | "mfa" | "verwaltung" | "empfang";
 export type AppointmentStatus =
   | "geplant" | "bestaetigt" | "eingecheckt" | "in_behandlung" | "abgeschlossen" | "abgesagt" | "nicht_erschienen";
 export type LocationKind = "praxis" | "hausbesuch" | "video";
@@ -44,7 +44,7 @@ export interface Appointment {
   is_emergency: boolean; delay_minutes: number; ticket_number: number | null; checked_in_at: string | null;
   called_at: string | null; actual_start: string | null; actual_end: string | null;
   patient_confirmed_at: string | null; cancelled_by: string | null; cancel_reason: string | null;
-  notes: string | null; public_token: string; created_at: string; self_checked_in: boolean; booked_online: boolean;
+  notes: string | null; public_token: string; created_at: string; self_checked_in: boolean; booked_online: boolean; online_reviewed_at: string | null;
 }
 export type AppointmentWithPatient = Appointment & {
   patient: Pick<Patient, "id" | "first_name" | "last_name" | "birth_date"> | null;

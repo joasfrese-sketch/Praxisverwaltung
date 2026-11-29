@@ -42,6 +42,15 @@ export const NAV: NavGroup[] = [
   },
 ];
 
+/** Gemeinsames Empfangs-Konto: Startseite „Empfang“, keine Verwaltung. */
+export function navFor(reception: boolean): NavGroup[] {
+  if (!reception) return NAV;
+  return NAV.filter((g) => g.title !== "Verwaltung").map((g) => ({
+    ...g,
+    items: g.items.map((i) => (i.href === "/" ? { ...i, href: "/empfang", label: "Empfang", match: ["/empfang"], exact: false } : i)),
+  }));
+}
+
 export function isActive(path: string, item: NavItem) {
   return item.exact ? path === "/" : item.match.some((m) => path === m || path.startsWith(m + "/"));
 }

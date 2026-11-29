@@ -36,6 +36,7 @@ export const getContext = cache(async () => {
     practices: memberships.map((x) => ({ id: x.practice_id as string, name: (x.practice as Practice).name })),
     canReadMedical: me.is_admin || me.can_read_medical || isProvider(me.role),
     canManageAbsences: me.is_admin || me.role === "mfa" || me.role === "verwaltung",
+    isReception: me.role === "empfang",
   };
 });
 

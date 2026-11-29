@@ -3,13 +3,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Bell, CalendarDays, CircleUser, Ellipsis, LayoutDashboard, LogOut, Plus, Users, X } from "lucide-react";
-import { NAV, isActive } from "./nav-items";
+import { isActive, navFor } from "./nav-items";
 
 /** Untere Leiste für Tablet und Handy: die vier häufigsten Ziele, „+ Termin“ in der Mitte, Rest unter „Mehr“. */
-export function BottomNav({ tasks, unread, chat = 0 }: { tasks: number; unread: number; chat?: number }) {
+export function BottomNav({ tasks, unread, chat = 0, reception = false }: { tasks: number; unread: number; chat?: number; reception?: boolean }) {
   const path = usePathname();
   const [more, setMore] = useState(false);
-  const flat = NAV.flatMap((g) => g.items);
+  const home = reception ? "/empfang" : "/";
+  const flat = navFor(reception).flatMap((g) => g.items);
   const find = (href: string) => flat.find((i) => i.href === href)!;
   const tab = (href: string, label: string, Icon: typeof Users) => {
     const active = isActive(path, find(href));
@@ -21,7 +22,7 @@ export function BottomNav({ tasks, unread, chat = 0 }: { tasks: number; unread: 
       </Link>
     );
   };
-  const rest = flat.filter((i) => !["/", "/kalender", "/patienten"].includes(i.href));
+  const rest = flat.filter((i) => ![home, "/kalender", "/patienten"].includes(i.href));
   return (
     <div className="lg:hidden">
       {more && (
@@ -63,7 +64,7 @@ export function BottomNav({ tasks, unread, chat = 0 }: { tasks: number; unread: 
         </>
       )}
       <nav aria-label="Schnellzugriff" className="fixed inset-x-0 bottom-0 z-50 grid h-14 grid-cols-5 items-center border-t border-slate-200 bg-white">
-        {tab("/", "Heute", LayoutDashboard)}
+        {tab(home, reception ? "Empfang" : "Heute", LayoutDashboard)}
         {tab("/kalender", "Kalender", CalendarDays)}
         <Link href="/termine/neu" onClick={() => setMore(false)} aria-label="Neuer Termin"
           className="mx-auto -mt-5 flex h-12 w-12 items-center justify-center rounded-full bg-brand-700 text-white shadow-md">

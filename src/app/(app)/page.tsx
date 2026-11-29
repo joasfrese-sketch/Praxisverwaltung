@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { MonitorPlay } from "lucide-react";
 import { getContext } from "@/lib/context";
@@ -21,6 +22,7 @@ const short = (s: { title: string | null; last_name: string }) => [s.title, s.la
 export default async function Dashboard({ searchParams }: PageProps<"/">) {
   const sp = await searchParams;
   const { supabase, practice, me, canReadMedical } = await getContext();
+  if (me.role === "empfang") redirect("/empfang");
   const tz = practice.timezone;
   const day = today(tz);
   const now = new Date();

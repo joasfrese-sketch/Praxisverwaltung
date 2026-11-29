@@ -141,3 +141,41 @@ export async function retryFailedEmails() {
   revalidatePath("/benachrichtigungen");
   redirect(`/benachrichtigungen?mail=${encodeURIComponent(error ? `Fehler: ${error.message}` : `${data ?? 0} E-Mail(s) wieder in den Versand gegeben`)}`);
 }
+
+export type ReceptionState = { error?: string; ok?: string } | null;
+const RECEPTION_MSG: Record<string, string> = {
+  kein_admin: "Nur Admins dürfen das Empfangs-Konto verwalten.",
+  existiert: "Es gibt bereits ein Empfangs-Konto.",
+  email_ungueltig: "Bitte eine gültige E-Mail-Adresse als Login angeben.",
+  email_vergeben: "Diese E-Mail-Adresse wird schon für ein anderes Login verwendet.",
+  passwort_kurz: "Das Passwort muss mindestens 10 Zeichen lang sein.",
+};
+
+/** Gemeinsames Empfangs-Konto anlegen (Login sofort nutzbar, keine Bestätigungsmail). */
+export async function createReceptionAccount(_: ReceptionState, f: FormData): Promise<ReceptionState> {
+  const { supabase, practice } = await requireAdmin();
+  const pw = String(f.get("password") ?? "");
+  if (pw !== String(f.get("password2") ?? "")) return { error: "Die Passwörter stimmen nicht überein." };
+  const { data, error } = await supabase.rpc("create_reception_account", { p_practice: practice.id, p_email: String(f.get("email") ?? ""), p_password: pw });
+  if (error) return { error: error.message };
+  if (data !== "ok") return { error: RECEPTION_MSG[String(data)] ?? String(data) };
+  revalidatePath("/personal");
+  return { ok: "Empfangs-Konto angelegt. Am Empfangs-PC mit dieser E-Mail und dem Passwort anmelden." };
+}
+
+/** Neues Passwort (z. B. wenn jemand das Team verlässt) – alle Geräte werden abgemeldet. */
+export async function setReceptionPassword(_: ReceptionState, f: FormData): Promise<ReceptionState> {
+  const { supabase } = await requireAdmin();
+  const pw = String(f.get("password") ?? "");
+  if (pw !== String(f.get("password2") ?? "")) return { error: "Die Passwörter stimmen nicht überein." };
+  const { data, error } = await supabase.rpc("set_reception_password", { p_staff: String(f.get("staff_id")), p_password: pw });
+  if (error) return { error: error.message };
+  if (data !== "ok") return { error: RECEPTION_MSG[String(data)] ?? String(data) };
+  return { ok: "Passwort geändert. Alle Geräte wurden abgemeldet – bitte mit dem neuen Passwort anmelden." };
+}
+
+export async function toggleReceptionAccount(f: FormData) {
+  const { supabase, practice } = await requireAdmin();
+  await supabase.from("staff").update({ active: f.get("active") === "1" }).eq("id", String(f.get("staff_id"))).eq("practice_id", practice.id).eq("role", "empfang");
+  revalidatePath("/personal");
+}

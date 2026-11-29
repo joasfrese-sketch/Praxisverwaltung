@@ -18,7 +18,11 @@ export const STAFF_ROLES: Record<StaffRole, string> = {
   therapeut: "Therapeut/in",
   mfa: "MFA / Empfang",
   verwaltung: "Verwaltung",
+  empfang: "Empfang (gemeinsames Konto)",
 };
+
+/** Rollen, die man für Personen auswählen kann (das gemeinsame Empfangs-Konto wird gesondert angelegt). */
+export const PERSON_ROLES = ["arzt", "therapeut", "mfa", "verwaltung"] as const;
 
 export const isProvider = (r: StaffRole) => r === "arzt" || r === "therapeut";
 
