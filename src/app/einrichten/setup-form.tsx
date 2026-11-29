@@ -79,7 +79,7 @@ export function SetupForm() {
           <input className="input" placeholder="Vorname *" required value={me.first_name} onChange={(e) => setMe({ ...me, first_name: e.target.value })} />
           <input className="input" placeholder="Nachname *" required value={me.last_name} onChange={(e) => setMe({ ...me, last_name: e.target.value })} />
           <select className="input" value={me.role} onChange={(e) => setMe({ ...me, role: e.target.value as StaffRole })}>
-            {Object.entries(STAFF_ROLES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            {Object.entries(STAFF_ROLES).filter(([k]) => k !== "empfang").map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
         </div>
       </section>

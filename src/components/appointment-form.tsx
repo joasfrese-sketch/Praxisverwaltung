@@ -26,7 +26,7 @@ export function AppointmentForm({ patients, staff, rooms, types, defaults, slot,
   patients: P[]; staff: Staff[]; rooms: Room[]; types: AppointmentType[]; defaults: AppointmentDefaults; slot: number; today: string;
 }) {
   const providers = staff.filter((s) => isProvider(s.role));
-  const assistants = staff.filter((s) => !isProvider(s.role));
+  const assistants = staff.filter((s) => !isProvider(s.role) && s.role !== "empfang");
   const [state, action, pending] = useActionState<FormState, FormData>(saveAppointment, {});
   const [patientId, setPatientId] = useState(defaults.patient_id ?? "");
   const [filter, setFilter] = useState("");

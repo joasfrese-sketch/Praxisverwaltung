@@ -9,7 +9,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const { supabase, userId, me, practice, practices } = await getContext();
   const tz = practice.timezone;
   // Rückfrage „Ist der Patient da?“ stellt die App der Anmeldung: MFA, Verwaltung und Admins
-  const asks = me.is_admin || me.role === "mfa" || me.role === "verwaltung";
+  const asks = me.is_admin || me.role === "mfa" || me.role === "verwaltung" || me.role === "empfang";
   const { from, to } = dayRange(today(tz), tz);
   const [{ count: unread }, { count: openTasks }, open, docs, chatUnread, pref] = await Promise.all([
     supabase.from("notifications").select("id", { count: "exact", head: true }).eq("recipient_staff_id", me.id).eq("status", "neu"),
@@ -41,6 +41,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       practiceName={practice.name}
       practiceId={practice.id}
       practices={practices}
+      reception={me.role === "empfang"}
       user={{ name: staffName(me), role: `${STAFF_ROLES[me.role]}${me.is_admin ? ", Admin" : ""}` }}
       unread={unread ?? 0}
       tasks={openTasks ?? 0}

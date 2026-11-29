@@ -6,7 +6,8 @@ import { addAbsence, decideAbsence, deleteAbsence } from "@/app/actions/organisa
 import { InviteBox } from "@/components/invite-box";
 import { Card, Notice, PageHeader, staffName } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
-import { ABSENCE, ABSENCE_STATUS, STAFF_COLORS, STAFF_ROLES } from "@/lib/labels";
+import { ABSENCE, ABSENCE_STATUS, PERSON_ROLES, STAFF_COLORS, STAFF_ROLES } from "@/lib/labels";
+import { redirect } from "next/navigation";
 import { fmtDate, fmtDateTime, today } from "@/lib/time";
 import type { Absence, Staff } from "@/lib/types";
 
@@ -16,6 +17,7 @@ export default async function StaffDetail({ params, searchParams }: PageProps<"/
   const { id } = await params;
   const sp = await searchParams;
   const { supabase, practice, me, canManageAbsences } = await getContext();
+  if (me.role === "empfang") redirect("/empfang");
   const { staff, providers } = await loadStaff(supabase, practice.id, true);
   const isNew = id === "neu";
   const s = isNew ? undefined : staff.find((x) => x.id === id);
@@ -37,7 +39,7 @@ export default async function StaffDetail({ params, searchParams }: PageProps<"/
           <label className="block"><span className="label">Vorname *</span><input name="first_name" required className="input" defaultValue={v("first_name")} /></label>
           <label className="block"><span className="label">Nachname *</span><input name="last_name" required className="input" defaultValue={v("last_name")} /></label>
           <label className="block"><span className="label">Rolle *</span>
-            <select name="role" className="input" defaultValue={s?.role ?? "arzt"}>{Object.entries(STAFF_ROLES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+            <select name="role" className="input" defaultValue={s?.role ?? "arzt"}>{(s?.role === "empfang" ? ["empfang" as const] : PERSON_ROLES).map((k) => <option key={k} value={k}>{STAFF_ROLES[k]}</option>)}</select>
           </label>
           <label className="block"><span className="label">Fachrichtung</span><input name="specialty" className="input" defaultValue={v("specialty")} /></label>
           <label className="block"><span className="label">Farbe im Kalender</span>

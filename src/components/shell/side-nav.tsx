@@ -1,13 +1,13 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NAV, isActive } from "./nav-items";
+import { isActive, navFor } from "./nav-items";
 
-export function SideNav({ tasks, chat = 0 }: { tasks: number; chat?: number }) {
+export function SideNav({ tasks, chat = 0, reception = false }: { tasks: number; chat?: number; reception?: boolean }) {
   const path = usePathname();
   return (
     <nav className="space-y-5" aria-label="Hauptmenü">
-      {NAV.map((g, gi) => (
+      {navFor(reception).map((g, gi) => (
         <div key={gi}>
           {g.title && <div className="mb-1 px-3 text-xs text-slate-500">{g.title}</div>}
           <ul className="space-y-0.5">
