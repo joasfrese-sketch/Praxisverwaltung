@@ -34,22 +34,28 @@ export function CommandBar() {
   const listRef = useRef<HTMLDivElement>(null);
 
   // Tastenkürzel: Strg/Cmd+K oder „/“ öffnet die Suche, „N“ legt einen Termin an
+  // Einzeltasten wirken erst, wenn keine weitere Taste schnell folgt – ein USB-Scanner „tippt“ sonst Kürzel mit.
   useEffect(() => {
+    let last = 0;
+    let pending: ReturnType<typeof setTimeout> | null = null;
     const onKey = (e: KeyboardEvent) => {
+      const now = performance.now();
+      const burst = now - last < 90;
+      last = now;
+      if (pending) { clearTimeout(pending); pending = null; }
       const t = e.target as HTMLElement | null;
       const typing = !!t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setOpen((o) => !o);
-      } else if (!typing && e.key === "/") {
-        e.preventDefault();
-        setOpen(true);
-      } else if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "n") {
-        router.push("/termine/neu");
+      } else if (!typing && !burst && e.key === "/") {
+        pending = setTimeout(() => setOpen(true), 90);
+      } else if (!typing && !burst && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "n") {
+        pending = setTimeout(() => router.push("/termine/neu"), 90);
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => { window.removeEventListener("keydown", onKey); if (pending) clearTimeout(pending); };
   }, [router]);
 
   // Patientensuche mit kurzer Verzögerung

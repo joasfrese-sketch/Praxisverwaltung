@@ -5,6 +5,7 @@ import { SideNav } from "./side-nav";
 import { BottomNav } from "./bottom-nav";
 import { CommandBar } from "./command-bar";
 import { PresenceCheck, type PresenceCandidate } from "./presence-check";
+import { ScanListener } from "./scan-listener";
 import { RealtimeRefresh } from "@/components/realtime-refresh";
 import { switchPractice } from "@/app/actions/misc";
 
@@ -81,6 +82,7 @@ export function AppShell({ practiceName, practiceId, practices, user, unread, ta
       <BottomNav tasks={tasks} unread={unread} chat={chat} reception={reception} />
       {realtime && <RealtimeRefresh practiceId={practiceId} />}
       {presence && <PresenceCheck {...presence} />}
+      {realtime && <ScanListener />}
     </div>
   );
 }
