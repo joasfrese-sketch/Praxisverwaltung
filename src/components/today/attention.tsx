@@ -4,13 +4,12 @@ import { DelayCard } from "@/components/delay-card";
 import type { DelaySuggestion } from "@/lib/delays";
 import type { Staff } from "@/lib/types";
 
-function Row({ icon: Icon, children, href, action }: { icon: LucideIcon; children: React.ReactNode; href: string; action: string }) {
+function Chip({ icon: Icon, children, href, tone = "slate" }: { icon: LucideIcon; children: React.ReactNode; href: string; tone?: "slate" | "amber" | "rose" }) {
+  const dot = { slate: "text-slate-400", amber: "text-amber-600", rose: "text-rose-600" }[tone];
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-      <Icon className="h-4 w-4 shrink-0 text-warn" />
-      <div className="min-w-48 flex-1">{children}</div>
-      <Link href={href} className="btn-secondary btn-sm">{action}</Link>
-    </div>
+    <Link href={href} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-sm text-slate-700 hover:border-slate-300 hover:bg-slate-50">
+      <Icon className={`h-4 w-4 ${dot}`} />{children}
+    </Link>
   );
 }
 
@@ -33,28 +32,29 @@ export function Attention({ delays, staffById, tz, absent, freed, waitlist, over
       </p>
     );
   }
+  const chips = absent.length > 0 || freed > 0 || absenceRequests > 0 || overdueTasks > 0;
   return (
     <section aria-label="Handlungsbedarf" className="space-y-2">
-      {delays.map((d) => <DelayCard key={d.doctorId} d={d} doctor={staffById.get(d.doctorId)} tz={tz} />)}
-      {absent.map((a) => (
-        <Row key={a.name} icon={AlarmClock} href="/stoerungen" action="Ersatz zuweisen">
-          <b>{a.name}</b> ist heute abwesend: {a.count} {a.count === 1 ? "Termin braucht" : "Termine brauchen"} eine Vertretung.
-        </Row>
-      ))}
-      {freed > 0 && (
-        <Row icon={CalendarX2} href="/stoerungen" action="Neu vergeben">
-          {freed} {freed === 1 ? "Termin ist" : "Termine sind"} frei geworden{waitlist > 0 ? `, ${waitlist} ${waitlist === 1 ? "Patient wartet" : "Patienten warten"} auf der Warteliste` : ""}.
-        </Row>
+      {delays.length > 0 && (
+        <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+          {delays.map((d) => <DelayCard key={d.doctorId} d={d} doctor={staffById.get(d.doctorId)} tz={tz} />)}
+        </div>
       )}
-      {absenceRequests > 0 && (
-        <Row icon={CalendarCheck} href="/stoerungen" action="Prüfen">
-          {absenceRequests} {absenceRequests === 1 ? "Abwesenheitsantrag wartet" : "Abwesenheitsanträge warten"} auf deine Genehmigung.
-        </Row>
-      )}
-      {overdueTasks > 0 && (
-        <Row icon={ListTodo} href="/aufgaben" action="Aufgaben öffnen">
-          {overdueTasks} {overdueTasks === 1 ? "Aufgabe ist" : "Aufgaben sind"} überfällig.
-        </Row>
+      {chips && (
+        <div className="flex flex-wrap gap-2">
+          {absent.map((a) => (
+            <Chip key={a.name} icon={AlarmClock} href="/stoerungen" tone="rose"><b className="font-medium">{a.name}</b> fehlt heute · {a.count} {a.count === 1 ? "Termin" : "Termine"} ohne Vertretung</Chip>
+          ))}
+          {freed > 0 && (
+            <Chip icon={CalendarX2} href="/stoerungen#slots" tone="amber">{freed} frei {freed === 1 ? "gewordener Termin" : "gewordene Termine"}{waitlist > 0 ? ` · ${waitlist} auf der Warteliste` : ""}</Chip>
+          )}
+          {absenceRequests > 0 && (
+            <Chip icon={CalendarCheck} href="/stoerungen">{absenceRequests} {absenceRequests === 1 ? "Abwesenheitsantrag" : "Abwesenheitsanträge"} prüfen</Chip>
+          )}
+          {overdueTasks > 0 && (
+            <Chip icon={ListTodo} href="/aufgaben" tone="amber">{overdueTasks} {overdueTasks === 1 ? "Aufgabe" : "Aufgaben"} überfällig</Chip>
+          )}
+        </div>
       )}
     </section>
   );
