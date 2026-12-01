@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarPlus, CalendarX2, CreditCard, Globe, Hourglass, ListTodo, MonitorPlay, PhoneCall, TriangleAlert, UserPlus } from "lucide-react";
+import { CalendarPlus, CalendarX2, CreditCard, Globe, Hourglass, ListTodo, MonitorPlay, PhoneCall, Smartphone, TriangleAlert, UserPlus } from "lucide-react";
 import { setStatus } from "@/app/actions/appointments";
 import { markCardChecked } from "@/app/actions/patients";
 import { toggleTask } from "@/app/actions/organisation";
@@ -25,9 +25,9 @@ function Hidden({ id, status }: { id: string; status: string }) {
 function Panel({ title, count, color, children, hint }: { title: string; count?: number; color: string; children: React.ReactNode; hint?: string }) {
   return (
     <section className="flex min-h-0 flex-col rounded-xl border border-slate-200 bg-white" aria-label={title}>
-      <header className="flex items-baseline gap-2 rounded-t-xl border-t-4 px-4 pt-2.5 pb-2" style={{ borderTopColor: color }}>
-        <h2 className="text-lg font-semibold">{title}</h2>
-        {count !== undefined && <span className="text-lg font-semibold tabular-nums" style={{ color }}>{count}</span>}
+      <header className="flex items-baseline gap-2 px-4 pt-3 pb-2">
+        <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-800"><span className="h-2.5 w-2.5 rounded-full" style={{ background: color }} aria-hidden />{title}</h2>
+        {count !== undefined && <span className="rounded-full bg-slate-100 px-2 text-sm font-medium tabular-nums text-slate-600">{count}</span>}
         {hint && <span className="ml-auto text-xs text-slate-500">{hint}</span>}
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">{children}</div>
@@ -38,10 +38,9 @@ function Panel({ title, count, color, children, hint }: { title: string; count?:
 function Badges({ a }: { a: RItem }) {
   return (
     <span className="flex flex-wrap gap-1 text-xs">
-      {a.emergency && <span className="rounded bg-rose-100 px-1.5 font-medium text-rose-800">Akut</span>}
-      {a.cardMissing && <span className="inline-flex items-center gap-1 rounded bg-amber-100 px-1.5 font-medium text-amber-900"><CreditCard className="h-3 w-3" />Karte fehlt</span>}
-      {a.online && <span className="inline-flex items-center gap-1 rounded bg-violet-100 px-1.5 font-medium text-violet-800"><Globe className="h-3 w-3" />online</span>}
-      {a.selfCheckin && <span className="rounded bg-sky-100 px-1.5 font-medium text-sky-800">selbst angemeldet</span>}
+      {a.emergency && <span className="font-semibold text-rose-700">Akut</span>}
+      {a.online && <span className="inline-flex items-center gap-1 text-slate-500"><Globe className="h-3 w-3 text-slate-400" />online</span>}
+      {a.selfCheckin && <span className="inline-flex items-center gap-1 text-slate-500"><Smartphone className="h-3 w-3 text-slate-400" />selbst angemeldet</span>}
     </span>
   );
 }
@@ -51,7 +50,7 @@ function CardButton({ a }: { a: RItem }) {
   return (
     <form action={markCardChecked}>
       <input type="hidden" name="patient_id" value={a.patientId} />
-      <SubmitButton className="btn border border-amber-300 bg-amber-50 px-2.5 text-amber-900 hover:bg-amber-100"><CreditCard className="h-4 w-4" /> Karte ✓</SubmitButton>
+      <SubmitButton className="btn h-10 border border-dashed border-amber-400 bg-white px-2.5 text-sm font-medium text-amber-800 hover:bg-amber-50"><CreditCard className="h-4 w-4" /> Karte</SubmitButton>
     </form>
   );
 }
@@ -81,8 +80,8 @@ export function ReceptionView({ practice, dayLabel, expected, waiting, active, o
 
       {(delays > 0 || freed > 0) && (
         <div className="flex flex-wrap gap-2 text-sm">
-          {delays > 0 && <Link href="/stoerungen" className="inline-flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-amber-950"><TriangleAlert className="h-4 w-4" /> {delays} Verzögerung{delays > 1 ? "en" : ""} – Patienten informieren</Link>}
-          {freed > 0 && <Link href="/stoerungen#slots" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2"><CalendarX2 className="h-4 w-4 text-warn" /> {freed} frei gewordene Termine{waitlist ? ` · ${waitlist} auf der Warteliste` : ""}</Link>}
+          {delays > 0 && <Link href="/stoerungen" className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-slate-700 hover:bg-slate-50"><TriangleAlert className="h-4 w-4 text-amber-600" /> {delays} Verzögerung{delays > 1 ? "en" : ""} – Patienten informieren</Link>}
+          {freed > 0 && <Link href="/stoerungen#slots" className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-slate-700 hover:bg-slate-50"><CalendarX2 className="h-4 w-4 text-amber-600" /> {freed} frei gewordene Termine{waitlist ? ` · ${waitlist} auf der Warteliste` : ""}</Link>}
         </div>
       )}
 
@@ -91,7 +90,7 @@ export function ReceptionView({ practice, dayLabel, expected, waiting, active, o
           {expected.length === 0 ? <p className="py-8 text-center text-slate-500">Niemand mehr erwartet.</p> : (
             <ul className="divide-y divide-slate-100">
               {expected.map((a) => (
-                <li key={a.id} className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg px-2 py-2 ${a.overdue ? "bg-rose-50/60" : ""}`}>
+                <li key={a.id} className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg px-2 py-2 ${a.overdue ? "bg-amber-50/50" : ""}`}>
                   <span className="w-12 text-lg font-semibold tabular-nums">{a.time}</span>
                   <Link href={`/termine/${a.id}`} className="min-w-40 flex-1">
                     <span className="block font-semibold">{a.patient}</span>
@@ -102,7 +101,7 @@ export function ReceptionView({ practice, dayLabel, expected, waiting, active, o
                     <Badges a={a} />
                   </Link>
                   <div className="flex gap-1.5">
-                    <form action={setStatus}><Hidden id={a.id} status="eingecheckt" /><SubmitButton className="btn h-10 bg-st-waiting-d px-4 text-base text-white hover:brightness-95">Check-in</SubmitButton></form>
+                    <form action={setStatus}><Hidden id={a.id} status="eingecheckt" /><SubmitButton className="btn h-10 border border-st-waiting/40 bg-st-waiting/10 px-4 text-base font-medium text-st-waiting-d hover:bg-st-waiting/20">Check-in</SubmitButton></form>
                     <CardButton a={a} />
                     {a.overdue && (
                       <form action={setStatus}><Hidden id={a.id} status="nicht_erschienen" /><SubmitButton variant="ghost" className="btn h-10 border border-slate-300 bg-white px-2.5 text-slate-600" confirm={`${a.patient} als „nicht erschienen“ markieren?`}>nicht da</SubmitButton></form>
@@ -120,14 +119,14 @@ export function ReceptionView({ practice, dayLabel, expected, waiting, active, o
               <ul className="divide-y divide-slate-100">
                 {waiting.map((a) => (
                   <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-2 py-2">
-                    <span className="w-12 text-center text-2xl font-bold tabular-nums text-st-waiting-d">{a.ticket ?? "–"}</span>
+                    <span className="w-12 text-center text-2xl font-semibold tabular-nums text-slate-700">{a.ticket ?? "–"}</span>
                     <Link href={`/termine/${a.id}`} className="min-w-36 flex-1">
                       <span className="block font-semibold">{a.patient}</span>
                       <span className="text-xs text-slate-500">{a.time} · {a.doctor}{a.info && <> · <span className={TONE[a.infoTone]}>{a.info}</span></>}</span>
                       <Badges a={a} />
                     </Link>
                     <CardButton a={a} />
-                    <form action={setStatus}><Hidden id={a.id} status="in_behandlung" /><SubmitButton className="btn h-10 bg-st-active-d px-4 text-base text-white hover:brightness-95">Aufrufen</SubmitButton></form>
+                    <form action={setStatus}><Hidden id={a.id} status="in_behandlung" /><SubmitButton className="btn h-10 border border-st-active/40 bg-st-active/10 px-4 text-base font-medium text-st-active-d hover:bg-st-active/20">Aufrufen</SubmitButton></form>
                   </li>
                 ))}
               </ul>

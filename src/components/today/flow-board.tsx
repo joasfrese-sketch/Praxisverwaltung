@@ -31,7 +31,7 @@ export interface FlowAppt {
 }
 
 type Tone = "muted" | "warn" | "bad";
-const TONE: Record<Tone, string> = { muted: "text-slate-500", warn: "text-amber-700", bad: "text-warn" };
+const TONE: Record<Tone, string> = { muted: "text-slate-500", warn: "text-amber-700", bad: "text-rose-600" };
 
 function info(a: FlowAppt, now: Date): { text: string; tone: Tone } | null {
   if (a.status === "geplant" || a.status === "bestaetigt") {
@@ -53,11 +53,12 @@ function info(a: FlowAppt, now: Date): { text: string; tone: Tone } | null {
   return null;
 }
 
+/** Ruhige Knöpfe: Stufenfarbe nur als zarte Tönung, nicht als volle Fläche. */
 const ACTION: Record<string, { status: string; label: string; cls: string }> = {
-  geplant: { status: "eingecheckt", label: "Check-in", cls: "bg-st-waiting-d" },
-  bestaetigt: { status: "eingecheckt", label: "Check-in", cls: "bg-st-waiting-d" },
-  eingecheckt: { status: "in_behandlung", label: "Aufrufen", cls: "bg-st-active-d" },
-  in_behandlung: { status: "abgeschlossen", label: "Abschließen", cls: "bg-st-done-d" },
+  geplant: { status: "eingecheckt", label: "Check-in", cls: "border-st-waiting/35 bg-st-waiting/10 text-st-waiting-d hover:bg-st-waiting/20" },
+  bestaetigt: { status: "eingecheckt", label: "Check-in", cls: "border-st-waiting/35 bg-st-waiting/10 text-st-waiting-d hover:bg-st-waiting/20" },
+  eingecheckt: { status: "in_behandlung", label: "Aufrufen", cls: "border-st-active/35 bg-st-active/10 text-st-active-d hover:bg-st-active/20" },
+  in_behandlung: { status: "abgeschlossen", label: "Abschließen", cls: "border-st-done/35 bg-st-done/10 text-st-done-d hover:bg-st-done/20" },
 };
 
 function Card({ a, now, tz, back }: { a: FlowAppt; now: Date; tz: string; back: string }) {
@@ -66,50 +67,57 @@ function Card({ a, now, tz, back }: { a: FlowAppt; now: Date; tz: string; back: 
   const overdue = (a.status === "geplant" || a.status === "bestaetigt") && minutesBetween(a.starts_at, now) >= 15;
   const plan = minutesBetween(a.starts_at, a.ends_at);
   const run = a.status === "in_behandlung" && a.actual_start ? Math.min(100, (minutesBetween(a.actual_start, now) / plan) * 100) : null;
+  const quiet = [
+    a.selfCheckin && a.status === "eingecheckt" ? { icon: Smartphone, label: "selbst angemeldet" } : null,
+    a.online ? { icon: Globe, label: "online gebucht" } : null,
+    a.location_kind === "praxis" && a.roomName ? { icon: DoorOpen, label: a.roomName } : null,
+    a.location_kind === "hausbesuch" ? { icon: MapPin, label: "Hausbesuch" } : null,
+    a.location_kind === "video" ? { icon: Video, label: "Video" } : null,
+  ].filter(Boolean) as { icon: typeof Globe; label: string }[];
   return (
-    <article className="overflow-hidden rounded-md border border-slate-200 border-l-4 bg-white" style={{ borderLeftColor: a.doctorColor }}>
-      <Link href={`/termine/${a.id}`} className="block px-3 pt-2.5 pb-2 hover:bg-slate-50">
+    <article className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+      <Link href={`/termine/${a.id}`} className="block border-l-[3px] px-3 pt-2 pb-1.5 hover:bg-slate-50" style={{ borderLeftColor: a.doctorColor }}>
         <div className="flex items-baseline justify-between gap-2">
-          <span className="text-[0.9375rem] font-semibold tabular-nums">
-            {a.ticket_number && a.status !== "geplant" && a.status !== "bestaetigt" ? <span className="mr-1.5 text-xs font-medium text-slate-500">#{a.ticket_number}</span> : null}
+          <span className="font-semibold tabular-nums text-slate-900">
+            {a.ticket_number && a.status !== "geplant" && a.status !== "bestaetigt" ? <span className="mr-1.5 text-xs font-normal text-slate-400">#{a.ticket_number}</span> : null}
             {fmtTime(a.starts_at, tz)}
-            {a.delay_minutes > 0 && <span className="ml-1 text-xs font-medium text-amber-700">+{a.delay_minutes}</span>}
+            {a.delay_minutes > 0 && <span className="ml-1 text-xs font-normal text-amber-700">+{a.delay_minutes}</span>}
           </span>
           {inf && <span className={`text-xs tabular-nums ${TONE[inf.tone]}`}>{inf.text}</span>}
         </div>
-        <div className="mt-0.5 truncate font-medium">{a.patientName}</div>
-        <div className="truncate text-xs text-slate-500">{a.reason}</div>
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-600 empty:hidden">
-          {a.is_emergency && <span className="rounded bg-rose-100 px-1.5 font-medium text-rose-800">Akut</span>}
-          {a.warn && <span className="inline-flex items-center gap-1 font-medium text-amber-800"><TriangleAlert className="h-3.5 w-3.5" />Warnhinweis</span>}
-          {a.online && <span className="inline-flex items-center gap-1 rounded bg-violet-100 px-1.5 font-medium text-violet-800" title="Vom Patienten online gebucht"><Globe className="h-3.5 w-3.5" />online gebucht</span>}
-          {a.cardMissing && <span className="inline-flex items-center gap-1 rounded bg-amber-100 px-1.5 font-medium text-amber-900" title="Versichertenkarte in diesem Quartal noch nicht vorgelegt"><CreditCard className="h-3.5 w-3.5" />Karte fehlt ({a.quarter?.split("/")[0]})</span>}
-          {a.selfCheckin && a.status === "eingecheckt" && <span className="inline-flex items-center gap-1 rounded bg-sky-100 px-1.5 font-medium text-sky-800" title="Hat sich am Tablet/Handy selbst angemeldet"><Smartphone className="h-3.5 w-3.5" />selbst angemeldet</span>}
-          {a.location_kind === "praxis" && a.roomName && <span className="inline-flex items-center gap-1"><DoorOpen className="h-3.5 w-3.5" />{a.roomName}</span>}
-          {a.location_kind === "hausbesuch" && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />Hausbesuch</span>}
-          {a.location_kind === "video" && <span className="inline-flex items-center gap-1"><Video className="h-3.5 w-3.5" />Video</span>}
-          <span className="ml-auto truncate text-slate-500">{a.doctorName}</span>
-        </div>
+        <div className="truncate font-medium text-slate-800">{a.patientName}</div>
+        <div className="truncate text-xs text-slate-500">{a.reason}{a.doctorName && <> · {a.doctorName}</>}</div>
+        {(a.is_emergency || a.warn || quiet.length > 0) && (
+          <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-slate-500">
+            {a.is_emergency && <span className="font-semibold text-rose-700">Akut</span>}
+            {a.warn && <span className="inline-flex items-center gap-1 font-medium text-rose-700"><TriangleAlert className="h-3.5 w-3.5" />Warnhinweis</span>}
+            {quiet.map((q) => <span key={q.label} className="inline-flex items-center gap-1" title={q.label}><q.icon className="h-3.5 w-3.5 text-slate-400" />{q.label}</span>)}
+          </div>
+        )}
         {run !== null && (
-          <div className="mt-2 h-1 overflow-hidden rounded-full bg-slate-200" aria-hidden>
-            <div className={`h-full ${run >= 100 ? "bg-warn" : "bg-st-active"}`} style={{ width: `${run}%` }} />
+          <div className="mt-1.5 h-[3px] overflow-hidden rounded-full bg-slate-100" aria-hidden>
+            <div className={`h-full ${run >= 100 ? "bg-amber-400" : "bg-st-active/50"}`} style={{ width: `${run}%` }} />
           </div>
         )}
       </Link>
-      {act && (
-        <div className="flex gap-1.5 px-3 pb-2.5">
-          <form action={setStatus} className="flex-1">
-            <input type="hidden" name="id" value={a.id} />
-            <input type="hidden" name="status" value={act.status} />
-            <input type="hidden" name="back" value={back} />
-            <SubmitButton className={`w-full text-white hover:brightness-95 ${act.cls}`}>{act.label}</SubmitButton>
-          </form>
+      {(act || a.cardMissing) && (
+        <div className="flex items-center gap-1.5 px-3 pb-2">
+          {act && (
+            <form action={setStatus} className="flex-1">
+              <input type="hidden" name="id" value={a.id} />
+              <input type="hidden" name="status" value={act.status} />
+              <input type="hidden" name="back" value={back} />
+              <SubmitButton className={`btn-sm w-full border font-medium ${act.cls}`}>{act.label}</SubmitButton>
+            </form>
+          )}
           {a.cardMissing && a.patientId && (
             <form action={markCardChecked}>
               <input type="hidden" name="patient_id" value={a.patientId} />
-              <SubmitButton variant="secondary" className="border border-amber-300 bg-amber-50 px-2 text-amber-900 hover:bg-amber-100">
-                <CreditCard className="h-4 w-4" /><span className="hidden sm:inline">Karte ✓</span><span className="sr-only">Versichertenkarte vorgelegt</span>
-              </SubmitButton>
+              <span title="Versichertenkarte fehlt in diesem Quartal – Klick: als vorgelegt markieren">
+                <SubmitButton className="btn-sm px-2 text-amber-600 hover:bg-amber-50 hover:text-amber-800">
+                  <CreditCard className="h-4 w-4" /><span className="sr-only">Versichertenkarte fehlt – als vorgelegt markieren</span>
+                </SubmitButton>
+              </span>
             </form>
           )}
           {overdue && (
@@ -117,7 +125,7 @@ function Card({ a, now, tz, back }: { a: FlowAppt; now: Date; tz: string; back: 
               <input type="hidden" name="id" value={a.id} />
               <input type="hidden" name="status" value="nicht_erschienen" />
               <input type="hidden" name="back" value={back} />
-              <SubmitButton variant="secondary" className="border border-slate-300 bg-white px-2 text-slate-600 hover:bg-slate-50">
+              <SubmitButton className="btn-sm px-2 text-slate-500 hover:bg-slate-100" >
                 <UserX className="h-4 w-4" /><span className="sr-only">Nicht erschienen</span>
               </SubmitButton>
             </form>
@@ -135,21 +143,24 @@ function Column({ id, title, hint, color, count, order, empty, href, full, child
   id: ColumnKey; title: string; hint: string; color: string; count: number; order: string; empty: string; href: (spalte?: ColumnKey) => string; full: boolean; children: React.ReactNode;
 }) {
   return (
-    <section className={`min-w-0 rounded-lg bg-slate-200/50 ${full ? "" : order}`} aria-label={title}>
-      <header className="flex items-center justify-between gap-2 rounded-t-lg border-t-[3px] px-3 pt-2 pb-1.5" style={{ borderTopColor: color }}>
-        <h2 className={`${full ? "text-lg" : "text-[0.9375rem]"} font-semibold`}>{title} <span className="ml-1 tabular-nums" style={{ color }}>{count}</span></h2>
+    <section className={`min-w-0 rounded-xl bg-slate-100/80 ${full ? "" : order}`} aria-label={title}>
+      <header className="flex items-center justify-between gap-2 px-3 pt-2.5 pb-2" title={hint}>
+        <h2 className={`flex items-center gap-2 ${full ? "text-lg" : "text-sm"} font-semibold text-slate-700`}>
+          <span className="h-2 w-2 rounded-full" style={{ background: color }} aria-hidden />
+          {title}
+          <span className="rounded-full bg-white px-1.5 text-xs font-medium tabular-nums text-slate-500">{count}</span>
+        </h2>
         {full ? (
           <Link href={href()} className="btn-secondary btn-sm"><Minimize2 className="h-4 w-4" /> Schließen</Link>
         ) : count > 0 && (
-          <Link href={href(id)} className="btn-ghost btn-sm px-1.5" title={`${title} im Vollbild`} aria-label={`${title} im Vollbild öffnen`}><Maximize2 className="h-4 w-4" /></Link>
+          <Link href={href(id)} className="btn-ghost btn-sm px-1.5 text-slate-400 hover:text-slate-700" title={`${title} im Vollbild`} aria-label={`${title} im Vollbild öffnen`}><Maximize2 className="h-4 w-4" /></Link>
         )}
       </header>
-      <p className="px-3 pb-2 text-xs text-slate-500">{hint}</p>
       <div className={full ? "grid gap-2 px-2 pb-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" : "space-y-2 px-2 pb-2"}>
         {count === 0 ? <p className="px-1 py-5 text-center text-sm text-slate-500">{empty}</p> : children}
       </div>
       {!full && count > COMPACT && (
-        <Link href={href(id)} className="mx-2 mb-2 flex items-center justify-center gap-1 rounded-md border border-dashed border-slate-400 py-1.5 text-sm font-medium text-brand-700 hover:bg-white">
+        <Link href={href(id)} className="mx-2 mb-2 flex items-center justify-center gap-1 rounded-md py-1.5 text-sm text-slate-500 hover:bg-white hover:text-brand-700">
           Alle {count} anzeigen <Maximize2 className="h-3.5 w-3.5" />
         </Link>
       )}
@@ -159,7 +170,7 @@ function Column({ id, title, hint, color, count, order, empty, href, full, child
 
 function DoneList({ list, now, tz }: { list: FlowAppt[]; now: Date; tz: string }) {
   return (
-    <ul className="divide-y divide-slate-200 rounded-md border border-slate-200 bg-white sm:col-span-full">
+    <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white sm:col-span-full">
       {list.map((a) => {
         const inf = info(a, now);
         return (
