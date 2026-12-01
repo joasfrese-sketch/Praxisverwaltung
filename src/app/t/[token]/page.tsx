@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { fmtDay, fmtTime, toZoned } from "@/lib/time";
 import { LOCATION, STATUS } from "@/lib/labels";
+import { PrintButton } from "@/components/print-button";
 import type { AppointmentStatus, LocationKind } from "@/lib/types";
 
 export const metadata = { title: "Ihr Termin", robots: { index: false } };
@@ -57,6 +58,17 @@ export default async function PatientLink({ params, searchParams }: PageProps<"/
           {a.video_url && <div><dt className="label">Video</dt><dd><a href={a.video_url} className="text-brand-700 underline">Zur Videosprechstunde</a></dd></div>}
           <div><dt className="label">Status</dt><dd>{STATUS[a.status].label}{a.confirmed && a.status === "bestaetigt" ? " ✓" : ""}</dd></div>
         </dl>
+        {open && (
+          <div className="flex items-center gap-4 rounded-lg border border-slate-200 p-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/t/${token}/qr`} alt="QR-Code für den Check-in" className="h-28 w-28 shrink-0" />
+            <div className="text-sm">
+              <p className="font-semibold">Schneller Check-in</p>
+              <p className="text-slate-600">Zeigen Sie diesen Code beim Eintreffen am Empfang oder halten Sie ihn an den Scanner – Sie sind sofort angemeldet.</p>
+              {sp.zettel ? <PrintButton label="Terminzettel drucken" className="btn-secondary btn-sm mt-2" /> : null}
+            </div>
+          </div>
+        )}
         {open && (
           <form action={respond} className="flex flex-wrap gap-2">
             {!a.confirmed && <button name="action" value="bestaetigen" className="btn-primary flex-1">Termin bestätigen</button>}

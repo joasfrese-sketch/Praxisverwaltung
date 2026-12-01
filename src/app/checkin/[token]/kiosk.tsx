@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { CheckCircle2, Clock, CreditCard, UserRoundX } from "lucide-react";
-import { selfCheckIn, type CheckinResult } from "@/app/actions/checkin";
+import { CheckCircle2, Clock, CreditCard, ScanLine, UserRoundX } from "lucide-react";
+import { selfCheckIn, selfCheckInByToken, type CheckinResult } from "@/app/actions/checkin";
+import { useScanner } from "@/lib/scanner";
 
 const RESET_SECONDS = 15;
 
@@ -16,6 +17,9 @@ export function Kiosk({ token, practice, enabled }: { token: string; practice: s
   const mRef = useRef<HTMLInputElement>(null);
   const yRef = useRef<HTMLInputElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
+
+  // USB-Scanner am Tablet: QR-Code aus der Terminbestätigung → sofort angemeldet
+  useScanner((appt) => start(async () => setRes(await selfCheckInByToken(token, appt))), enabled);
 
   const reset = () => { setName(""); setD(""); setM(""); setY(""); setRes(null); nameRef.current?.focus(); };
 
@@ -110,6 +114,9 @@ export function Kiosk({ token, practice, enabled }: { token: string; practice: s
         <button disabled={pending} className="w-full rounded-xl bg-amber-400 py-5 text-2xl font-semibold text-brand-900 disabled:opacity-60">
           {pending ? "Einen Moment …" : "Anmelden"}
         </button>
+        <p className="flex items-center justify-center gap-2 rounded-xl bg-white/10 px-4 py-3 text-center text-lg">
+          <ScanLine className="h-6 w-6 shrink-0 text-amber-300" /> Oder einfach den QR-Code aus Ihrer Terminbestätigung an den Scanner halten.
+        </p>
         <p className="text-center text-sm text-brand-300">Ihre Angaben werden nur zum Finden Ihres heutigen Termins verwendet.</p>
       </form>
     </Screen>
