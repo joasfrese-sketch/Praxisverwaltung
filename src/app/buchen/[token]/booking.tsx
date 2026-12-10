@@ -114,6 +114,11 @@ export function Booking({ token, info }: { token: string; info: BookingInfo }) {
           <a className="flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white py-3 font-medium" download="termin.ics" href={`data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`}>
             <CalendarPlus className="h-5 w-5" /> In meinen Kalender eintragen
           </a>
+          <div className="flex items-center gap-4 rounded-xl border border-slate-200 p-4 text-sm">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/t/${done.token}/qr`} alt="QR-Code für den Check-in" className="h-28 w-28 shrink-0" />
+            <p><b>Ihr Check-in-Code:</b> Beim Eintreffen in der Praxis an den Scanner halten oder am Empfang zeigen – Sie sind sofort angemeldet. Tipp: Bildschirmfoto machen.</p>
+          </div>
           <div className="rounded-xl bg-slate-100 p-4 text-sm">
             <p className="font-medium">Ihr persönlicher Termin-Link – bitte speichern:</p>
             <a href={link} className="mt-1 block break-all text-brand-700 underline">{link}</a>

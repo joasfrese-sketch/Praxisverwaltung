@@ -158,9 +158,16 @@ export default async function AppointmentPage({ params }: PageProps<"/termine/[i
             </Card>
           )}
 
-          <Card title="Patienten-Link">
-            <p className="mb-2 text-xs text-slate-500">Über diesen Link kann der Patient den Termin bestätigen oder (bis {practice.cancel_deadline_hours} h vorher) absagen.</p>
-            <input readOnly className="input text-xs" value={`${origin}/t/${a.public_token}`} />
+          <Card title="Patienten-Link & QR-Code">
+            <div className="flex gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/t/${a.public_token}/qr`} alt="QR-Code zum Termin" className="h-24 w-24 shrink-0 rounded border border-slate-200" />
+              <div className="min-w-0 space-y-2">
+                <p className="text-xs text-slate-500">Am Empfang an den Scanner halten = automatischer Check-in. Über den Link kann der Patient den Termin bestätigen oder (bis {practice.cancel_deadline_hours} h vorher) absagen.</p>
+                <a href={`/t/${a.public_token}?zettel=1`} target="_blank" rel="noreferrer" className="btn-secondary btn-sm">Terminzettel mit QR drucken</a>
+              </div>
+            </div>
+            <input readOnly className="input mt-2 text-xs" value={`${origin}/t/${a.public_token}`} />
           </Card>
 
           <Card title="Verlauf">

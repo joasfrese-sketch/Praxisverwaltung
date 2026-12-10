@@ -22,6 +22,15 @@ export async function selfCheckIn(token: string, lastName: string, birth: { d: s
   return data as CheckinResult;
 }
 
+/** Öffentlich (Tablet mit Scanner): QR-Code des Termins gescannt. */
+export async function selfCheckInByToken(token: string, appt: string): Promise<CheckinResult> {
+  if (!/^[0-9a-f-]{36}$/i.test(token) || !/^[0-9a-f-]{36}$/i.test(appt)) return { result: "nicht_gefunden" };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("self_check_in_by_token", { p_token: token, p_appt: appt });
+  if (error || !data) return { result: "nicht_gefunden" };
+  return data as CheckinResult;
+}
+
 export async function saveSelfCheckin(f: FormData) {
   const { supabase, practice } = await requireAdmin();
   const early = Math.min(240, Math.max(5, Number(f.get("self_checkin_early_minutes") ?? 60) || 60));
